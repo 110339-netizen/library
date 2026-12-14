@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖書館利用教育：分類與索書號大冒險</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, "Microsoft JhengHei";
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .game-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 650px;
+            width: 100%;
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background-color: #3498db;
+            height: 100%;
+            width: 20%;
+            transition: width 0.3s ease;
+        }
+        .level-title {
+            font-size: 1.2rem;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .question {
+            font-size: 1.1rem;
+            color: #34495e;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn-option {
+            background-color: #f8f9fa;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            color: #2c3e50;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .btn-option:hover {
+            background-color: #e8f4fc;
+            border-color: #3498db;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.5;
+        }
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .feedback.wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .btn-next {
+            margin-top: 20px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            float: right;
+            display: none;
+        }
+        .btn-next:hover {
+            background-color: #27ae60;
+        }
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div id="quiz-screen">
+        <h1>📚 圖書館分類與排架大冒險</h1>
+        <div class="progress-bar">
+            <div id="progress" class="progress-fill"></div>
+        </div>
+        
+        <div id="level-title" class="level-title">關卡 1/5</div>
+        <div id="question" class="question">載入中...</div>
+        
+        <div id="options" class="options"></div>
+        
+        <div id="feedback" class="feedback"></div>
+        <button id="btn-next" class="btn-next" onclick="nextQuestion()">下一關 ➔</button>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h1>🏆 恭喜完成全部關卡！</h1>
+        <p id="score-text" style="font-size: 1.3rem; color: #2c3e50;"></p>
+        <p style="color: #7f8c8d;">你已經成功掌握中文圖書分類法與索書號尋書能力！</p>
+        <button onclick="restartGame()" class="btn-next" style="display:inline-block; float:none; background-color:#3498db;">再玩一次 ↺</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        level: "關卡 1：書籍 DNA 診斷",
+        question: "小明在看書時，把書皮內折的「折口」夾在內頁當書籤使用。請問館長會給小明什麼正確的指引？",
+        options: [
+            "折口加長內折是用於介紹作者簡介與出版資訊，千萬不能當書籤使用！",
+            "折口就是設計來當書籤用的，做得非常好",
+            "折口是用來記載圖書預行編目（CIP）的地方",
+            "折口是書籍唯一的作者名稱記載點"
+        ],
+        answer: 0,
+        explanation: "正確！書籍封面加長內折的「折口」是用於記載作者簡介或出版品簡介等用途，千萬別當書籤使用喔！"
+    },
+    {
+        level: "關卡 2：圖書演進時空之旅",
+        question: "請選出人類書籍載體與記錄方式的正確歷史演進順序：",
+        options: [
+            "甲骨泥板 ➔ 活字印刷術 ➔ 竹簡羊皮紙 ➔ 電子書",
+            "結繩甲骨 ➔ 竹簡羊皮紙 ➔ 造紙與活字印刷 ➔ 現代電子書",
+            "蔡倫造紙 ➔ 結繩記事 ➔ 現代電子書 ➔ 活字印刷",
+            "竹簡 ➔ 現代電子書 ➔ 羊皮紙 ➔ 活字印刷"
+        ],
+        answer: 1,
+        explanation: "答對了！書籍演進歷史是由早期結繩與甲骨記事，演進至竹簡羊皮紙，再經造紙與活字印刷普及，發展至現代電子書。"
+    },
+    {
+        level: "關卡 3：知識分流與歸類法則",
+        question: "當一本新書名為《廢水排放對河川生態的影響》，同時涉及「廢水」與「生態」時，依據多主題歸類的「被影響原則」，應歸入哪一個學科？",
+        options: [
+            "廢水處理（應歸入原因的一方）",
+            "生態學（應歸入被影響的主題）",
+            "總類 000（無法判斷時歸入總類）",
+            "文學類 800（當作散文歸類）"
+        ],
+        answer: 1,
+        explanation: "太棒了！依據多主題圖書歸類原則，說明一個主題對另一個主題的影響時，應歸入「被影響的主題」（即生態學）。"
+    },
+    {
+        level: "關卡 4：分類密碼與組配原則",
+        question: "《中文圖書分類法》標引類號時，若《中國教育史論文集》同時含有內型「歷史(09)」與外型「論文集(07)」，依組配原則應如何處理？",
+        options: [
+            "保留兩者，寫成 520.0907",
+            "遵守「取內型，捨外型」原則，取歷史(09)組配為 520.92",
+            "遵守「取外型，捨內型」原則，取論文集(07)組配為 520.7",
+            "隨機選取其中一種即可"
+        ],
+        answer: 1,
+        explanation: "正確！總論複分號組配時遵守「取內型，捨外型」原則，故取歷史(09)而捨論文集(07)，組配結果為 520.92。"
+    },
+    {
+        level: "關卡 5：索書號與實務排架",
+        question: "若要將下列四本書在圖書館書架上由左至右正確排架，請問正確順序為何？<br>① 369.9 / 9327<br>② 370 / 5702<br>③ 370 / 5708<br>④ 370.1 / 1235",
+        options: [
+            "④ ➔ ③ ➔ ② ➔ ①",
+            "① ➔ ② ➔ ③ ➔ ④",
+            "② ➔ ③ ➔ ① ➔ ④",
+            "① ➔ ③ ➔ ② ➔ ④"
+        ],
+        answer: 1,
+        explanation: "完全正確！實務排架時，先比分類號由小到大（369.9 < 370 < 370.1），分類號相同時再比作者號（5702 < 5708），故順序為 ① ➔ ② ➔ ③ ➔ ④。"
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    document.getElementById('level-title').innerText = q.level;
+    document.getElementById('question').innerHTML = q.question;
+    document.getElementById('progress').style.width = ((currentQuestion + 1) / quizData.length * 100) + '%';
+    
+    const optionsContainer = document.getElementById('options');
+    optionsContainer.innerHTML = '';
+    
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-option';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(index);
+        optionsContainer.appendChild(btn);
+    });
+
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('btn-next').style.display = 'none';
+}
+
+function checkAnswer(selectedIndex) {
+    const q = quizData[currentQuestion];
+    const feedback = document.getElementById('feedback');
+    const buttons = document.querySelectorAll('.btn-option');
+    
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selectedIndex === q.answer) {
+        score++;
+        feedback.className = 'feedback correct';
+        feedback.innerHTML = '✨ <b>答對了！</b> ' + q.explanation;
+    } else {
+        feedback.className = 'feedback wrong';
+        feedback.innerHTML = '❌ <b>答錯囉！</b> ' + q.explanation;
+    }
+    
+    feedback.style.display = 'block';
+    document.getElementById('btn-next').style.display = 'block';
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    document.getElementById('score-text').innerText = `您的總得分為：${score} / ${quizData.length} 分`;
+}
+
+function restartGame() {
+    currentQuestion = 0;
+    score = 0;
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
+
